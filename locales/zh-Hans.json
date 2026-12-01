@@ -583,6 +583,7 @@
   "foldUnchanged": "折叠未更改",
   "annotate": "追溯注解",
   "annotateTip": "在对比旁显示每一行最后由哪个提交修改，点击一行打开对应的提交",
+  "back": "返回",
   "wrapLines": "自动换行",
   "whitespaceChanges": "空白的改动",
   "whitespaceKept": "不忽略",

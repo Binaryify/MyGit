@@ -84,6 +84,7 @@ type app struct {
 	recallEnd bool // put the caret after the message brought back
 
 	detail   detail
+	compared *detail      // the comparison left for another detail, to go back to (#51)
 	fileList ui.ListState // of the commit's files
 	fileRow  int          // its row chosen, a file's or, shown as a tree, a folder's
 
@@ -607,7 +608,7 @@ func (a *app) showPatch(c git.Commit, old, now textSide, load patchLoad) {
 	if a.detail.commit != nil && a.detail.commit.Hash == c.Hash && a.detail.blame == nil {
 		return
 	}
-	a.detail = detail{commit: &c, gen: a.detail.gen + 1, loading: true, sides: [2]textSide{old, now}}
+	a.setDetail(detail{commit: &c, gen: a.detail.gen + 1, loading: true, sides: [2]textSide{old, now}})
 	a.loadPatch(load, "")
 }
 
@@ -842,14 +843,14 @@ func (a *app) showChange(c git.Change, staged bool) {
 	same := a.detail.change != nil && a.detail.change.Path == c.Path && a.detail.staged == staged
 	if isImage(c.Path) { // the picture's sides, read again as it changes
 		if !same || a.detail.images == nil {
-			a.detail = detail{change: &c, staged: staged, gen: a.detail.gen + 1}
+			a.setDetail(detail{change: &c, staged: staged, gen: a.detail.gen + 1})
 		}
 		a.detail.change = &c
 		a.loadImages(changeSides(c, staged))
 		return
 	}
 	if !same {
-		a.detail = detail{change: &c, staged: staged, gen: a.detail.gen + 1, loading: true}
+		a.setDetail(detail{change: &c, staged: staged, gen: a.detail.gen + 1, loading: true})
 	}
 	gen := a.detail.gen
 	ws := prefs.whitespace()
@@ -1592,8 +1593,11 @@ func (a *app) remoteNames() []string {
 }
 
 // reloadDiff shows the diff of what's chosen again, as the diff settings
-// changed.
+// changed; the comparison kept is read again once it shows (#51).
 func (a *app) reloadDiff() {
+	if k := a.compared; k != nil {
+		k.loading = true
+	}
 	switch d := a.detail; {
 	case d.all != nil: // read again, as what it leaves out may have changed
 		a.detail.all = nil

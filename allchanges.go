@@ -35,7 +35,7 @@ func (a *app) showAll(staged bool) {
 	}
 	if a.detail.all == nil || a.detail.all.staged != staged {
 		// Shown at once, loading, its files to come.
-		a.detail = detail{gen: a.detail.gen + 1, loading: true, all: &allChanges{staged: staged, raw: "\x00"}}
+		a.setDetail(detail{gen: a.detail.gen + 1, loading: true, all: &allChanges{staged: staged, raw: "\x00"}})
 		if staged {
 			a.stagedSel = -1
 		} else {

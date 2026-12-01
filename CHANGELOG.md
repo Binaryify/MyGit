@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.49
+
+- 比较时打开别的提交，比较不会再丢掉（[#51](https://github.com/Binaryify/MyGit/issues/51)，感谢 [@EGo14T](https://github.com/EGo14T) 的反馈）：比较分支、比较两个提交或与工作区比较时，点追溯注解打开某一行的提交，或者点历史里的其他提交、左边的更改，比较结果都会保留下来，详情区顶部多出一条写着这次比较的提示条，点「返回」就回到刚才的比较，还是原来那个文件、原来的滚动位置。点提示条右边的 × 或者开始新的比较才会丢掉它。拉取请求的审阅也一样
+- 修复按住 ⌘（Windows / Linux 为 Ctrl）选两个提交比较后，再点追溯注解跳到别的提交，历史里会同时高亮三个提交
+
 ## 0.3.48
 
 - Windows 上可以复制 Unix 格式的路径（[#58](https://github.com/Binaryify/MyGit/issues/58)，感谢 [@georgewuw](https://github.com/georgewuw) 的建议）：文件右键菜单和工作树菜单里，「复制路径」下面多了「复制 Unix 路径」，复制的是 Git Bash 里写法的完整路径，比如 `C:\Users\foo\a.txt` 会复制成 `/c/Users/foo/a.txt`，和 `cygpath -u` 一样。只在 Windows 上打开本地仓库时显示

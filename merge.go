@@ -92,7 +92,7 @@ func hasMarkers(text string) bool {
 
 // showConflict opens the merge of a file in conflict.
 func (a *app) showConflict(c git.Change) {
-	a.detail = detail{change: &c, gen: a.detail.gen + 1, loading: true}
+	a.setDetail(detail{change: &c, gen: a.detail.gen + 1, loading: true})
 	gen := a.detail.gen
 	work(a, func(ctx context.Context) (mergeTexts, error) {
 		has, err := a.repo.Stages(ctx, c.Path)

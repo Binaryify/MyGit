@@ -1595,6 +1595,7 @@
   "foldUnchanged": "Fold Unchanged",
   "annotate": "Annotate",
   "annotateTip": "Show which commit last changed each line beside the diff; click a line to open its commit",
+  "back": "Back",
   "wrapLines": "Wrap Lines",
   "whitespaceChanges": "Whitespace changes",
   "whitespaceKept": "Do Not Ignore",

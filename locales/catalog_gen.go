@@ -5900,6 +5900,16 @@ func (msgs Messages) AnnotateTip() string {
 	return Catalog.Format(msgs.locale, "annotateTip", nil)
 }
 
+// Back says "Back"
+// in the language the app shows.
+func Back() string { return In(i18n.Locale()).Back() }
+
+// Back says "Back"
+// in the language of msgs.
+func (msgs Messages) Back() string {
+	return Catalog.Format(msgs.locale, "back", nil)
+}
+
 // WrapLines says "Wrap Lines"
 // in the language the app shows.
 func WrapLines() string { return In(i18n.Locale()).WrapLines() }

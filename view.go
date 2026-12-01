@@ -818,6 +818,7 @@ func (a *app) detailView(c *ui.Context) {
 	t := c.Theme()
 	d := &a.detail
 	ui.Column(c).Fill().BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
+		a.comparedBar(c)
 		switch {
 		case d.commit != nil:
 			if d.pr != nil {

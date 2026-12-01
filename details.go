@@ -80,14 +80,17 @@ func (a *app) blameView(c *ui.Context, b *blame) {
 	})
 }
 
-// revealCommit chooses a commit in the history and scrolls to it, or
-// shows it alone when the history shown leaves it out, as its branch
-// filter may.
+// revealCommit chooses a commit in the history alone, as a click does,
+// and scrolls to it, or shows it alone when the history shown leaves it
+// out, as its branch filter may. The commits ⌘-clicked to compare are
+// chosen no longer (#51).
 func (a *app) revealCommit(hash string) {
 	a.search = ""
+	a.logChosen.Clear()
 	for i := range a.commits {
 		if a.commits[i].Hash == hash {
 			a.logSel = i
+			a.logChosen.Add(hash)
 			a.logList.ScrollTo(i, ui.Center)
 			a.showCommit(i)
 			return
