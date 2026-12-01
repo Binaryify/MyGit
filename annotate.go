@@ -87,20 +87,37 @@ func (a *app) blameSources() [2]blameSource {
 	}
 	var srcs [2]blameSource
 	for i, s := range sides {
-		rev := ""
-		switch s.kind {
-		case sideRev:
-			rev = s.rev
-		case sideIndex:
-			rev = "INDEX"
-		case sideDisk:
-			rev = "WORKTREE"
-		}
 		if paths[i] != "" {
-			srcs[i] = blameSource{rev, paths[i]}
+			srcs[i] = blameSource{blameRev(s), paths[i]}
 		}
 	}
 	return srcs
+}
+
+// blameRev is where a side of a diff is blamed, as Blame takes it: a
+// revision, "INDEX" or "WORKTREE"; "" for a side with no file.
+func blameRev(s textSide) string {
+	switch s.kind {
+	case sideRev:
+		return s.rev
+	case sideIndex:
+		return "INDEX"
+	case sideDisk:
+		return "WORKTREE"
+	}
+	return ""
+}
+
+// fileBlame is where a file of the commit shown is blamed from its menu:
+// the side its diff changed it to, a comparison's newer revision or the
+// working tree, or for a file deleted, the side it was deleted from. A
+// comparison's range, as git blame takes it, would blame the lines older
+// than its start on the start.
+func (a *app) fileBlame(f editor.FilePatch) string {
+	if f.NewName == "" {
+		return blameRev(a.detail.sides[0])
+	}
+	return blameRev(a.detail.sides[1])
 }
 
 // annotatedRow is a line of a side of a diff in view, top DIPs below the

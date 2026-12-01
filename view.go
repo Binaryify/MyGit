@@ -813,13 +813,15 @@ func changeName(code byte) string {
 }
 
 // detailView is the diff of what was chosen last: a commit, with its files
-// beside, or a change.
+// beside, or a change; or a file's blame over either, until it's closed.
 func (a *app) detailView(c *ui.Context) {
 	t := c.Theme()
 	d := &a.detail
 	ui.Column(c).Fill().BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
 		a.comparedBar(c)
 		switch {
+		case d.blame != nil:
+			a.blameView(c, d.blame)
 		case d.commit != nil:
 			if d.pr != nil {
 				a.pullHeader(c, d.pr)
@@ -827,8 +829,6 @@ func (a *app) detailView(c *ui.Context) {
 				a.commitHeader(c, d.commit)
 			}
 			ui.Split(c.Key("files"), &a.filesW, func() { a.filesPane(c) }, func() { a.diffView(c) }).Grow(1)
-		case d.blame != nil:
-			a.blameView(c, d.blame)
 		case d.merge != nil:
 			a.mergeView(c, d.merge)
 		case d.all != nil:
@@ -1010,7 +1010,8 @@ func (a *app) getFrom(rev, path string) {
 	a.ask(loc.GetFileTitle(path), loc.GetFileMessage(shortRev(rev)), loc.GetFile(), get)
 }
 
-// fileMenu is a file's context menu, of a commit's files or the changes.
+// fileMenu is a file's context menu, of a commit's files or the changes;
+// its Blame reads the file at rev, as Blame takes it.
 func (a *app) fileMenu(m *ui.Menu, path, rev string) {
 	if m.Item(loc.OpenInEditor()).Chosen() {
 		a.openInEditor(a.repo.Path(path), 0)
@@ -1074,10 +1075,6 @@ func (a *app) filesList(c *ui.Context) {
 		case f.OldName != f.NewName:
 			code = 'R'
 		}
-		rev := ""
-		if a.detail.commit != nil {
-			rev = a.detail.commit.Hash
-		}
 		viewed, gen := a.isViewed(i), a.detail.generated[i]
 		indent := float32(4)
 		if tree != nil {
@@ -1097,7 +1094,7 @@ func (a *app) filesList(c *ui.Context) {
 				a.toggleViewed(i)
 			}
 			m.Separator()
-			a.fileMenu(m, name, rev)
+			a.fileMenu(m, name, a.fileBlame(f))
 		}).Children(func() {
 			chosen := i == a.detail.fileSel
 			muted := t.TextMuted
