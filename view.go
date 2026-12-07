@@ -861,9 +861,8 @@ func (a *app) detailView(c *ui.Context) {
 				a.foldToggle(c)
 				a.annotateToggle(c)
 				a.popButton(c)
-				if d.whole && d.diff != nil && ui.Toggle(c, &prefs.FoldUnchanged, loc.FoldUnchanged()).Changed() {
-					d.diff.ExpandUnchanged = !prefs.FoldUnchanged
-					prefs.save()
+				if d.whole && d.diff != nil {
+					foldSwitch(c, &prefs.FoldUnchanged, d.diff)
 				}
 				if d.diff != nil {
 					wrapToggle(c, d.diff)
@@ -937,9 +936,15 @@ func (a *app) foldToggle(c *ui.Context) {
 	if !d.patchWhole || d.diff == nil {
 		return
 	}
-	if ui.Toggle(c, &d.fold, loc.FoldUnchanged()).Changed() {
-		d.diff.ExpandUnchanged = !d.fold
-		prefs.FoldUnchanged = d.fold
+	foldSwitch(c, &d.fold, d.diff)
+}
+
+// foldSwitch folds a whole file's unchanged lines away from its changes,
+// or shows them all, keeping the choice for the files opened next.
+func foldSwitch(c *ui.Context, fold *bool, d *editor.DiffState) {
+	if ui.Toggle(c, fold, loc.FoldUnchanged()).Changed() {
+		d.ExpandUnchanged = !*fold
+		prefs.FoldUnchanged = *fold
 		prefs.save()
 	}
 }

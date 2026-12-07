@@ -17,6 +17,7 @@ type popout struct {
 	diff   *editor.DiffState
 	starts []int             // the lines a patch's hunks start at, nil for whole files
 	patch  *editor.FilePatch // numbers a patch's lines, nil for whole files
+	fold   bool              // a whole file's unchanged lines folded away (#60)
 }
 
 // diffAlone tells whether a diff shows by itself, to pop out or annotate:
@@ -42,6 +43,7 @@ func (a *app) popOut() *popout {
 	case d.change != nil && d.whole: // the file as it is, edits not saved too
 		po := &popout{title: d.change.Path, diff: textDiff(d.change.Path, d.diff.Old.String(), d.diff.New.String())}
 		po.diff.ExpandUnchanged = d.diff.ExpandUnchanged
+		po.fold = !po.diff.ExpandUnchanged
 		return po
 	case d.change != nil && d.patch != nil:
 		f = *d.patch
@@ -57,6 +59,7 @@ func (a *app) popOut() *popout {
 		po.diff, po.starts, po.patch = patchDiff(f), patchStarts(f), &f
 	}
 	po.diff.ExpandUnchanged = d.diff.ExpandUnchanged
+	po.fold = !po.diff.ExpandUnchanged
 	return po
 }
 
@@ -90,6 +93,9 @@ func (po *popout) view(c *ui.Context) {
 	ui.Column(c).Fill().Background(t.Background).Children(func() {
 		titleBar(c).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 			ui.Text(c, po.title).Bold().SingleLine().Grow(1).Basis(0)
+			if po.patch == nil { // a patch shows its changes only already
+				foldSwitch(c, &po.fold, po.diff)
+			}
 			wrapToggle(c, po.diff)
 		})
 		row := ui.Row(c).Fill()

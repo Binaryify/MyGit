@@ -42,3 +42,35 @@ func TestPopOutDiff(t *testing.T) {
 		t.Fatalf("new side %q", got)
 	}
 }
+
+// A whole file popped out folds its unchanged lines away from its changes
+// and shows them all again, as in the main window (#60).
+func TestPopOutFolds(t *testing.T) {
+	defer func(on bool) { prefs.FoldUnchanged = on }(prefs.FoldUnchanged)
+	prefs.FoldUnchanged = false
+	tt := newTester(t)
+	tt.commitFiles(t, "Change a line", map[string]string{"a.txt": linesOf(40)})
+	tt.commitFiles(t, "Change a line", map[string]string{"a.txt": linesOf(40, 20)})
+	tt.click(t, "Change a line")
+	showFileNamed(t, tt, "a.txt")
+	po := tt.a.popOut()
+	if po == nil || po.patch != nil || po.fold || !po.diff.ExpandUnchanged {
+		t.Fatalf("not whole and unfolded: %+v", po)
+	}
+	win := ui.NewTester(po.view, 900, 600)
+	win.Frame()
+	if err := win.Click(loc.FoldUnchanged()); err != nil {
+		t.Fatalf("%v; texts %q", err, win.Texts())
+	}
+	win.Frame()
+	if !po.fold || po.diff.ExpandUnchanged || !prefs.FoldUnchanged {
+		t.Fatalf("not folded: fold %v pref %v", po.fold, prefs.FoldUnchanged)
+	}
+	if err := win.Click(loc.FoldUnchanged()); err != nil {
+		t.Fatal(err)
+	}
+	win.Frame()
+	if po.fold || !po.diff.ExpandUnchanged || prefs.FoldUnchanged {
+		t.Fatal("not unfolded")
+	}
+}
