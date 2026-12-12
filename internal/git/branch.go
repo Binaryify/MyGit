@@ -92,6 +92,31 @@ func (r *Repo) PushTo(ctx context.Context, st Status, remote string, force bool)
 	return err
 }
 
+// PushUpTo sends the branch's commits up to one of them to a remote, the
+// later ones staying here (#63): to the upstream's branch when the remote
+// is the upstream's, else under the branch's own name, which then becomes
+// its upstream when it has none, as Push and PushTo do.
+func (r *Repo) PushUpTo(ctx context.Context, st Status, remote, hash string, force bool) error {
+	dst := "refs/heads/" + st.Branch
+	if strings.HasPrefix(st.Upstream, remote+"/") {
+		if out, err := r.Git(ctx, "config", "branch."+st.Branch+".merge"); err == nil && strings.TrimSpace(out) != "" {
+			dst = strings.TrimSpace(out)
+		}
+	}
+	args := []string{"push"}
+	if force {
+		args = append(args, "--force-with-lease")
+	}
+	if _, err := r.Git(ctx, append(args, remote, hash+":"+dst)...); err != nil {
+		return err
+	}
+	if st.Upstream != "" {
+		return nil
+	}
+	_, err := r.Git(ctx, "branch", "--set-upstream-to="+remote+"/"+st.Branch, st.Branch)
+	return err
+}
+
 // Tags are the tags, by name, the newest first.
 func (r *Repo) Tags(ctx context.Context) ([]string, error) {
 	out, err := r.Git(ctx, "for-each-ref", "--sort=-creatordate", "--format=%(refname:short)", "refs/tags")

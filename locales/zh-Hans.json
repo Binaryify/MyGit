@@ -651,5 +651,9 @@
   "terminalSetting": "终端",
   "terminalHintApp": "从仓库菜单（⋯）打开终端时用的应用，如 Ghostty、iTerm、Warp。留空使用系统自带的“终端”。",
   "terminalHintCommand": "从仓库菜单（⋯）打开终端时在仓库目录下运行的命令。留空使用系统默认终端。",
-  "errTerminal": "无法打开终端：{error}"
+  "errTerminal": "无法打开终端：{error}",
+  "pushPickHint": "点一个提交，只推送到它为止，更新的提交留在本地",
+  "pushKeepCount": "推送 {count} 个提交，{kept} 个留在本地",
+  "pushStaysLocal": "留在本地",
+  "pullMergeTooltip": "拉取上游的更新并合并到当前分支"
 }

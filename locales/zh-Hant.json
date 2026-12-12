@@ -651,5 +651,9 @@
   "terminalSetting": "終端機",
   "terminalHintApp": "從儲存庫選單（⋯）開啟終端機時用的應用程式，如 Ghostty、iTerm、Warp。留空使用系統內建的「終端機」。",
   "terminalHintCommand": "從儲存庫選單（⋯）開啟終端機時在儲存庫目錄下執行的命令。留空使用系統預設終端機。",
-  "errTerminal": "無法開啟終端機：{error}"
+  "errTerminal": "無法開啟終端機：{error}",
+  "pushPickHint": "點一個提交，只推送到它為止，更新的提交留在本地",
+  "pushKeepCount": "推送 {count} 個提交，{kept} 個留在本地",
+  "pushStaysLocal": "留在本地",
+  "pullMergeTooltip": "拉取上游的更新並合併到目前分支"
 }

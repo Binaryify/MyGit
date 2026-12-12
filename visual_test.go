@@ -1186,6 +1186,9 @@ func TestDumpPushTo(t *testing.T) {
 	tt.a.loadOutgoing()
 	tt.settle()
 	dump("pushto.png")
+	tt.a.push.upTo = 2 // up to a commit, the newer staying (#63)
+	tt.Frame()
+	dump("pushupto.png")
 	tt.a.push.open = false
 	tt.a.settings.open = true
 	tt.Frame()

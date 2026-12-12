@@ -6591,3 +6591,43 @@ func ErrTerminal(error string) string { return In(i18n.Locale()).ErrTerminal(err
 func (msgs Messages) ErrTerminal(error string) string {
 	return Catalog.Format(msgs.locale, "errTerminal", map[string]any{"error": error})
 }
+
+// PushPickHint says "Click a commit to push only up to it; the newer ones stay here"
+// in the language the app shows.
+func PushPickHint() string { return In(i18n.Locale()).PushPickHint() }
+
+// PushPickHint says "Click a commit to push only up to it; the newer ones stay here"
+// in the language of msgs.
+func (msgs Messages) PushPickHint() string {
+	return Catalog.Format(msgs.locale, "pushPickHint", nil)
+}
+
+// PushKeepCount says "{count, plural, one {# commit to push} other {# commits to push}}, {kept} staying here"
+// in the language the app shows.
+func PushKeepCount(count int, kept int) string { return In(i18n.Locale()).PushKeepCount(count, kept) }
+
+// PushKeepCount says "{count, plural, one {# commit to push} other {# commits to push}}, {kept} staying here"
+// in the language of msgs.
+func (msgs Messages) PushKeepCount(count int, kept int) string {
+	return Catalog.Format(msgs.locale, "pushKeepCount", map[string]any{"count": count, "kept": kept})
+}
+
+// PushStaysLocal says "Stays local"
+// in the language the app shows.
+func PushStaysLocal() string { return In(i18n.Locale()).PushStaysLocal() }
+
+// PushStaysLocal says "Stays local"
+// in the language of msgs.
+func (msgs Messages) PushStaysLocal() string {
+	return Catalog.Format(msgs.locale, "pushStaysLocal", nil)
+}
+
+// PullMergeTooltip says "Pull from the upstream and merge it into the current branch"
+// in the language the app shows.
+func PullMergeTooltip() string { return In(i18n.Locale()).PullMergeTooltip() }
+
+// PullMergeTooltip says "Pull from the upstream and merge it into the current branch"
+// in the language of msgs.
+func (msgs Messages) PullMergeTooltip() string {
+	return Catalog.Format(msgs.locale, "pullMergeTooltip", nil)
+}

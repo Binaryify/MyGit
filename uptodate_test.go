@@ -91,3 +91,39 @@ func TestPushToAnotherRemote(t *testing.T) {
 		t.Fatalf("upstream %q", tt.a.status.Upstream)
 	}
 }
+
+// TestPushUpToCommit checks that clicking a commit in the push dialog
+// pushes only it and those before it, the newer staying to push, and says
+// so before pushing; the pull that merges has its own button (#63).
+func TestPushUpToCommit(t *testing.T) {
+	tt := newTester(t)
+	origin := filepath.Join(t.TempDir(), "origin.git")
+	gitIn(t, tt.a.repo.Dir, "init", "-q", "--bare", "-b", "main", origin)
+	gitIn(t, tt.a.repo.Dir, "remote", "add", "origin", origin)
+	gitIn(t, tt.a.repo.Dir, "push", "-q", "-u", "origin", "main")
+	for _, s := range []string{"Ready one", "Ready two", "Not yet"} {
+		gitIn(t, tt.a.repo.Dir, "commit", "-q", "--allow-empty", "-m", s)
+	}
+	tt.a.refresh()
+	tt.settle()
+	if !slices.Contains(tt.Texts(), loc.PullMerge()) {
+		t.Fatalf("no button to pull and merge; texts %q", tt.Texts())
+	}
+
+	tt.a.openPush()
+	tt.settle()
+	if n := len(tt.a.push.commits); n != 3 || !slices.Contains(tt.Texts(), loc.PushPickHint()) {
+		t.Fatalf("%d commits; texts %q", n, tt.Texts())
+	}
+	tt.click(t, "Ready two")
+	if !slices.Contains(tt.Texts(), loc.PushKeepCount(2, 1)) || !slices.Contains(tt.Texts(), loc.PushStaysLocal()) {
+		t.Fatalf("not said; texts %q", tt.Texts())
+	}
+	tt.click(t, loc.Push())
+	if got := gitIn(t, origin, "log", "-1", "--format=%s", "main"); got != "Ready two" || tt.a.errMsg != "" {
+		t.Fatalf("origin has %q, error %q", got, tt.a.errMsg)
+	}
+	if tt.a.status.Ahead != 1 {
+		t.Fatalf("ahead %d", tt.a.status.Ahead)
+	}
+}

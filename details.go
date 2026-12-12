@@ -114,6 +114,7 @@ type pushPlan struct {
 	loading bool
 	remote  string
 	commits []git.Commit
+	upTo    int // the newest of commits pushed, the newer staying (#63)
 	force   bool
 }
 
@@ -126,7 +127,7 @@ func (a *app) openPush() {
 func (a *app) loadOutgoing() {
 	st, remote := a.status, a.push.remote
 	tracking := remote == a.upstreamRemote(st)
-	a.push.loading, a.push.commits = true, nil
+	a.push.loading, a.push.commits, a.push.upTo = true, nil, 0
 	work(a, func(ctx context.Context) ([]git.Commit, error) {
 		if tracking {
 			return a.repo.Outgoing(ctx, st)
@@ -211,15 +212,7 @@ func (a *app) pushView(c *ui.Context) {
 			case len(p.commits) == 0:
 				ui.Text(c, loc.PushNothing()).TextColor(t.TextMuted)
 			default:
-				ui.Text(c, loc.CommitCount(len(p.commits))).TextColor(t.TextMuted)
-				ui.List(c.Key("outgoing"), nil, len(p.commits), func(i int) {
-					cm := p.commits[i]
-					ui.Row(c).Gap(8).Padding(4, 0).Children(func() {
-						ui.Text(c, cm.Short()).Font("monospace").TextColor(t.Accent)
-						ui.Text(c, cm.Subject).SingleLine().Grow(1).Basis(0)
-						ui.Text(c, cm.Author).TextColor(t.TextMuted)
-					})
-				}).MaxHeight(280)
+				a.outgoingList(c)
 			}
 			ui.Checkbox(c, &p.force, loc.ForcePush())
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
@@ -240,7 +233,11 @@ func (a *app) pushView(c *ui.Context) {
 					p.open = false
 					force := p.force
 					push := func(ctx context.Context) error { return a.repo.Push(ctx, st, force) }
-					if !tracking {
+					switch {
+					case p.upTo > 0:
+						hash := p.commits[p.upTo].Hash
+						push = func(ctx context.Context) error { return a.repo.PushUpTo(ctx, st, remote, hash, force) }
+					case !tracking:
 						push = func(ctx context.Context) error { return a.repo.PushTo(ctx, st, remote, force) }
 					}
 					a.run(label, a.upToDate(push, "refs/remotes/"+remote+"/"+st.Branch), nil)
@@ -248,4 +245,48 @@ func (a *app) pushView(c *ui.Context) {
 			})
 		})
 	})
+}
+
+// outgoingList is the commits a push sends, the newest first, where
+// clicking one pushes only it and those before it, the newer ones staying
+// here (#63).
+func (a *app) outgoingList(c *ui.Context) {
+	t := c.Theme()
+	p := &a.push
+	count := loc.CommitCount(len(p.commits))
+	if p.upTo > 0 {
+		count = loc.PushKeepCount(len(p.commits)-p.upTo, p.upTo)
+	}
+	ui.Text(c, count).TextColor(t.TextMuted)
+	several := len(p.commits) > 1
+	if several {
+		ui.Text(c, loc.PushPickHint()).FontSize(12).TextColor(t.TextMuted)
+	}
+	ui.List(c.Key("outgoing"), nil, len(p.commits), func(i int) {
+		cm := p.commits[i]
+		kept := i < p.upTo
+		row := ui.ButtonBase(c).Padding(4, 6).Gap(8).Radius(5).AlignItems(ui.Center).Label(cm.Subject)
+		if row.Hovered() {
+			row.Background(t.Text.Alpha(0.08))
+		}
+		if kept {
+			row.Opacity(0.5)
+		}
+		row.Children(func() {
+			mark := ""
+			if several && i == p.upTo {
+				mark = "●"
+			}
+			ui.Text(c, mark).Width(12).FontSize(10).TextColor(t.Accent)
+			ui.Text(c, cm.Short()).Font("monospace").TextColor(t.Accent)
+			ui.Text(c, cm.Subject).SingleLine().Grow(1).Basis(0)
+			if kept {
+				ui.Text(c, loc.PushStaysLocal()).FontSize(11).TextColor(t.TextMuted)
+			}
+			ui.Text(c, cm.Author).TextColor(t.TextMuted)
+		})
+		if row.Clicked() {
+			p.upTo = i
+		}
+	}).MaxHeight(280)
 }

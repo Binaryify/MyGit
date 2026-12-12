@@ -1823,5 +1823,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushPickHint": "Click a commit to push only up to it; the newer ones stay here",
+  "pushKeepCount": "{count, plural, one {# commit to push} other {# commits to push}}, {kept} staying here",
+  "@pushKeepCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kept": {
+        "type": "int"
+      }
+    }
+  },
+  "pushStaysLocal": "Stays local",
+  "pullMergeTooltip": "Pull from the upstream and merge it into the current branch"
 }

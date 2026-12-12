@@ -183,20 +183,22 @@ func (a *app) toolbar(c *ui.Context) {
 		if st.Behind > 0 {
 			pullTip = loc.CommitsToPull(st.Behind)
 		}
-		ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!idle || st.Upstream == "").Menu(func(m *ui.Menu) {
-			pull := func(mode git.PullMode) {
-				a.runPull(loc.OpPull(), func(ctx context.Context) error { return a.repo.Pull(ctx, mode) })
-			}
+		pull := func(mode git.PullMode) {
+			a.runPull(loc.OpPull(), func(ctx context.Context) error { return a.repo.Pull(ctx, mode) })
+		}
+		canPull := idle && st.Upstream != ""
+		ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(func(m *ui.Menu) {
 			if m.Item(loc.PullFF()).Chosen() {
 				pull(git.PullFastForward)
 			}
 			if m.Item(loc.PullRebase()).Chosen() {
 				pull(git.PullRebase)
 			}
-			if m.Item(loc.PullMerge()).Chosen() {
-				pull(git.PullMerge)
-			}
 		})
+		// The pull most made, at a click beside the others (#63).
+		if ui.Button(c, loc.PullMerge()).Tooltip(loc.PullMergeTooltip()).Disabled(!canPull).Clicked() {
+			pull(git.PullMerge)
+		}
 		pushTip := loc.PushTooltip()
 		if st.Ahead > 0 {
 			pushTip = loc.CommitsToPush(st.Ahead) + " · " + pushTip
