@@ -1630,6 +1630,20 @@
     }
   },
   "dropCommitMessage": "Their changes leave the current branch's history, and the commits after them are rebased.",
+  "reorderCommitsTitle": "Reorder commits?",
+  "reorderCommitsMessage": "The {count} commits from {rev} on are rebased in their new order.",
+  "@reorderCommitsMessage": {
+    "placeholders": {
+      "rev": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderPushed": "Some of them are pushed already: reordering rewrites the branch, which then has to be force pushed.",
+  "reorderCommits": "Reorder",
   "removeRecent": "Remove from Recent",
   "clearRecent": "Clear Recent",
   "noRecent": "Repositories you open show up here",

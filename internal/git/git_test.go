@@ -336,6 +336,39 @@ func TestStashAndOperations(t *testing.T) {
 	}
 }
 
+// Reordered plans the same commits, moved, and nothing else.
+func TestReordered(t *testing.T) {
+	r := repo(t)
+	ctx := context.Background()
+	for _, name := range []string{"a", "b", "c"} {
+		write(t, r, name+".txt", name)
+		if err := r.Stage(ctx, name+".txt"); err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Commit(ctx, name, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var log []Commit
+	_ = r.Log(ctx, Scope{}, 10, func(c []Commit) { log = append(log, c...) })
+	a, b, c := log[2], log[1], log[0]
+	for _, order := range [][]string{{c.Hash}, {c.Hash, c.Hash}, {c.Hash, a.Hash}} {
+		if _, _, err := r.Reordered(ctx, b, order); err == nil {
+			t.Errorf("%d hashes planned", len(order))
+		}
+	}
+	base, steps, err := r.Reordered(ctx, b, []string{c.Hash, b.Hash})
+	if err != nil || base != a.Hash || len(steps) != 2 || steps[0].Subject != "c" || steps[1].Action != Pick {
+		t.Fatalf("base %q, steps %+v, %v", base, steps, err)
+	}
+	if err := r.RebaseInteractive(ctx, base, steps); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := r.Git(ctx, "log", "--format=%s"); out != "b\nc\na\n" {
+		t.Fatalf("history %q", out)
+	}
+}
+
 func TestRebaseInteractive(t *testing.T) {
 	r := repo(t)
 	ctx := context.Background()

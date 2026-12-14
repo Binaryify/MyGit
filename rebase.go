@@ -170,6 +170,54 @@ func hashes(commits []git.Commit) []string {
 	return out
 }
 
+// reorderLog moves the history's rows before row to, as they are dragged
+// there: it asks before rebasing HEAD's commits from the oldest moving on
+// in their new order, saying so when they are pushed, as the branch is
+// force pushed after. The history is HEAD's, unfiltered (canReorderLog).
+func (a *app) reorderLog(rows []int, to int) {
+	last := max(rows[len(rows)-1], to-1) // the oldest row that moves
+	was := hashes(a.commits[:last+1])    // newest first, as the history
+	order := move(was, rows, to)
+	if slices.Equal(order, was) {
+		return
+	}
+	slices.Reverse(order)
+	oldest := a.commits[last]
+	type plan struct {
+		base   string
+		steps  []git.RebaseStep
+		pushed bool
+	}
+	work(a, func(ctx context.Context) (plan, error) {
+		base, steps, err := a.repo.Reordered(ctx, oldest, order)
+		return plan{base, steps, err == nil && a.repo.Pushed(ctx, oldest.Hash)}, err
+	}, func(p plan, err error) {
+		if err != nil {
+			a.errMsg = err.Error()
+			return
+		}
+		title := loc.ReorderCommitsTitle()
+		message := loc.ReorderCommitsMessage(oldest.Short(), len(p.steps))
+		if p.pushed {
+			message += "\n\n" + loc.ReorderPushed()
+		}
+		a.ask(title, message, loc.ReorderCommits(), func() {
+			a.run(title, func(ctx context.Context) error { return a.repo.RebaseInteractive(ctx, p.base, p.steps) }, func() {
+				a.logChosen.Clear()
+				if p.pushed {
+					a.askForcePush()
+				}
+			})
+		})
+	})
+}
+
+// canReorderLog says whether the history's rows drag to reorder: it shows
+// HEAD's commits, all of them, one after another.
+func (a *app) canReorderLog() bool {
+	return a.scope.Ref == "HEAD" && a.scope.Path == "" && !a.searching()
+}
+
 // planDrop asks before deleting commits of HEAD's history, oldest first,
 // saying so when they are pushed, as the branch is force pushed after.
 func (a *app) planDrop(commits []git.Commit) {

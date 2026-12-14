@@ -6040,6 +6040,48 @@ func (msgs Messages) DropCommitMessage() string {
 	return Catalog.Format(msgs.locale, "dropCommitMessage", nil)
 }
 
+// ReorderCommitsTitle says "Reorder commits?"
+// in the language the app shows.
+func ReorderCommitsTitle() string { return In(i18n.Locale()).ReorderCommitsTitle() }
+
+// ReorderCommitsTitle says "Reorder commits?"
+// in the language of msgs.
+func (msgs Messages) ReorderCommitsTitle() string {
+	return Catalog.Format(msgs.locale, "reorderCommitsTitle", nil)
+}
+
+// ReorderCommitsMessage says "The {count} commits from {rev} on are rebased in their new order."
+// in the language the app shows.
+func ReorderCommitsMessage(rev string, count int) string {
+	return In(i18n.Locale()).ReorderCommitsMessage(rev, count)
+}
+
+// ReorderCommitsMessage says "The {count} commits from {rev} on are rebased in their new order."
+// in the language of msgs.
+func (msgs Messages) ReorderCommitsMessage(rev string, count int) string {
+	return Catalog.Format(msgs.locale, "reorderCommitsMessage", map[string]any{"rev": rev, "count": count})
+}
+
+// ReorderPushed says "Some of them are pushed already: reordering rewrites the branch, which then has to be force pushed."
+// in the language the app shows.
+func ReorderPushed() string { return In(i18n.Locale()).ReorderPushed() }
+
+// ReorderPushed says "Some of them are pushed already: reordering rewrites the branch, which then has to be force pushed."
+// in the language of msgs.
+func (msgs Messages) ReorderPushed() string {
+	return Catalog.Format(msgs.locale, "reorderPushed", nil)
+}
+
+// ReorderCommits says "Reorder"
+// in the language the app shows.
+func ReorderCommits() string { return In(i18n.Locale()).ReorderCommits() }
+
+// ReorderCommits says "Reorder"
+// in the language of msgs.
+func (msgs Messages) ReorderCommits() string {
+	return Catalog.Format(msgs.locale, "reorderCommits", nil)
+}
+
 // RemoveRecent says "Remove from Recent"
 // in the language the app shows.
 func RemoveRecent() string { return In(i18n.Locale()).RemoveRecent() }

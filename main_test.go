@@ -666,6 +666,51 @@ func TestDropCommit(t *testing.T) {
 	}
 }
 
+// Dragging a commit of the current branch's history to another place in
+// it asks, then rebases the commits in their new order (#65); a history
+// narrowed by a search doesn't drag.
+func TestReorderCommits(t *testing.T) {
+	tt := newTester(t)
+	ctx := context.Background()
+	if _, err := tt.a.repo.Git(ctx, "switch", "-q", "feature"); err != nil {
+		t.Fatal(err)
+	}
+	for _, msg := range []string{"Polish", "Tidy"} {
+		if _, err := tt.a.repo.Git(ctx, "-c", "user.name=a", "-c", "user.email=a@a", "commit", "-q", "--allow-empty", "-m", msg); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tt.a.refresh()
+	tt.settle()
+	if tt.a.logList.Reorder == nil {
+		t.Fatal("HEAD's history doesn't drag")
+	}
+	// Tidy, the newest, dropped below Polish.
+	from, _ := tt.Find("Tidy")
+	to, _ := tt.Find("Polish")
+	x := from.X + 20
+	tt.Press(x, from.Y+from.H/2)
+	tt.Move(x, from.Y+from.H/2+8)
+	tt.Move(x, to.Y+to.H-2)
+	tt.Release(x, to.Y+to.H-2)
+	tt.Frame()
+	tt.settle()
+	if !tt.a.confirm.open || tt.a.confirm.title != "调整提交顺序？" || !strings.Contains(tt.a.confirm.message, "2 个提交") {
+		t.Fatalf("error %q, asking %+v", tt.a.errMsg, tt.a.confirm)
+	}
+	tt.click(t, "调整顺序")
+	tt.settle()
+	out, _ := tt.a.repo.Git(ctx, "log", "--format=%s")
+	if tt.a.errMsg != "" || out != "Polish\nTidy\nAdd the feature\nStart\n" {
+		t.Fatalf("error %q, log %q", tt.a.errMsg, out)
+	}
+	tt.a.search = "Tidy"
+	tt.Frame()
+	if tt.a.logList.Reorder != nil {
+		t.Fatal("a search's matches drag")
+	}
+}
+
 func TestBlameAndParents(t *testing.T) {
 	tt := newTester(t)
 	tt.click(t, "Merge the feature")

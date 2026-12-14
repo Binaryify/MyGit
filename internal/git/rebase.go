@@ -209,6 +209,33 @@ func (r *Repo) Drop(ctx context.Context, oldest Commit, others []string) error {
 	return r.RebaseInteractive(ctx, base, steps)
 }
 
+// Reordered plans HEAD's commits from oldest on to be replayed in order,
+// oldest first: the commit they go on and the steps, all picked. The
+// order holds those same commits, moved, else they can't be reordered.
+func (r *Repo) Reordered(ctx context.Context, oldest Commit, order []string) (string, []RebaseStep, error) {
+	base, steps, err := r.stepsFrom(ctx, oldest)
+	if err != nil {
+		return "", nil, err
+	}
+	if len(order) != len(steps) {
+		return "", nil, errors.New(loc.ErrRewordNotInHead())
+	}
+	byHash := make(map[string]RebaseStep, len(steps))
+	for _, s := range steps {
+		byHash[s.Hash] = s
+	}
+	moved := make([]RebaseStep, len(order))
+	for i, h := range order {
+		s, ok := byHash[h]
+		if !ok {
+			return "", nil, errors.New(loc.ErrRewordNotInHead())
+		}
+		delete(byHash, h) // a hash twice leaves a commit out
+		moved[i] = s
+	}
+	return base, moved, nil
+}
+
 // stepsFrom lists HEAD's commits from oldest on, all picked, and the
 // commit they go on, "" for the root.
 func (r *Repo) stepsFrom(ctx context.Context, oldest Commit) (string, []RebaseStep, error) {

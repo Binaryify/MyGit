@@ -58,6 +58,10 @@ func (a *app) logView(c *ui.Context) {
 		if !a.searching() {
 			lanes = a.visibleLanes()
 		}
+		a.logList.Reorder = nil
+		if a.canReorderLog() {
+			a.logList.Reorder = a.reorderLog
+		}
 		l := ui.List(c.Key("log"), &a.logList, a.logCount(), func(i int) {
 			ci := a.commitAt(i)
 			cm := &a.commits[ci]
