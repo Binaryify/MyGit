@@ -1837,5 +1837,24 @@
     }
   },
   "pushStaysLocal": "Stays local",
-  "pullMergeTooltip": "Pull from the upstream and merge it into the current branch"
+  "pullMergeTooltip": "Pull from the upstream and merge it into the current branch",
+  "toolbarSection": "Toolbar",
+  "toolbarHint": "The buttons at the top of the window, in their order. The ⋯ menu always stays.",
+  "toolbarDefault": "Restore Default",
+  "moveUp": "Move {name} up",
+  "@moveUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDown": "Move {name} down",
+  "@moveDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

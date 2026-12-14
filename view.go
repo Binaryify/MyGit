@@ -157,19 +157,23 @@ func (a *app) toolbar(c *ui.Context) {
 			ui.Text(c, a.busy+"…").TextColor(t.TextMuted)
 		}
 		idle := a.busy == ""
-		ui.Button(c, loc.Fetch()+" ▾").Label(loc.Fetch()).Disabled(!idle).Menu(func(m *ui.Menu) {
-			if m.Item(loc.FetchAll()).Chosen() {
-				a.run(loc.OpFetch(), a.repo.Fetch, nil)
-			}
-			if names := a.remoteNames(); len(names) > 1 {
-				m.Separator()
-				for _, name := range names {
-					if m.Item(loc.FetchRemote(name)).Chosen() {
-						a.run(loc.OpFetchRemote(name), func(ctx context.Context) error { return a.repo.FetchRemote(ctx, name) }, nil)
+		buttons := map[string]func(){
+			"fetch": func() {
+				ui.Button(c, loc.Fetch()+" ▾").Label(loc.Fetch()).Disabled(!idle).Menu(func(m *ui.Menu) {
+					if m.Item(loc.FetchAll()).Chosen() {
+						a.run(loc.OpFetch(), a.repo.Fetch, nil)
 					}
-				}
-			}
-		})
+					if names := a.remoteNames(); len(names) > 1 {
+						m.Separator()
+						for _, name := range names {
+							if m.Item(loc.FetchRemote(name)).Chosen() {
+								a.run(loc.OpFetchRemote(name), func(ctx context.Context) error { return a.repo.FetchRemote(ctx, name) }, nil)
+							}
+						}
+					}
+				})
+			},
+		}
 		// The commits there are to pull and to push, on the buttons that
 		// would (#30).
 		pullText, pushText := loc.Pull(), loc.PushMenu()
@@ -187,29 +191,42 @@ func (a *app) toolbar(c *ui.Context) {
 			a.runPull(loc.OpPull(), func(ctx context.Context) error { return a.repo.Pull(ctx, mode) })
 		}
 		canPull := idle && st.Upstream != ""
-		ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(func(m *ui.Menu) {
-			if m.Item(loc.PullFF()).Chosen() {
-				pull(git.PullFastForward)
-			}
-			if m.Item(loc.PullRebase()).Chosen() {
-				pull(git.PullRebase)
-			}
-		})
+		buttons["pull"] = func() {
+			ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(func(m *ui.Menu) {
+				if m.Item(loc.PullFF()).Chosen() {
+					pull(git.PullFastForward)
+				}
+				if m.Item(loc.PullRebase()).Chosen() {
+					pull(git.PullRebase)
+				}
+			})
+		}
 		// The pull most made, at a click beside the others (#63).
-		if ui.Button(c, loc.PullMerge()).Tooltip(loc.PullMergeTooltip()).Disabled(!canPull).Clicked() {
-			pull(git.PullMerge)
+		buttons["pullMerge"] = func() {
+			if ui.Button(c, loc.PullMerge()).Tooltip(loc.PullMergeTooltip()).Disabled(!canPull).Clicked() {
+				pull(git.PullMerge)
+			}
 		}
 		pushTip := loc.PushTooltip()
 		if st.Ahead > 0 {
 			pushTip = loc.CommitsToPush(st.Ahead) + " · " + pushTip
 		}
-		if ui.Button(c, pushText).Label(loc.PushMenu()).Tooltip(pushTip).Disabled(!idle || st.Branch == "").Clicked() {
-			a.openPush()
+		buttons["push"] = func() {
+			if ui.Button(c, pushText).Label(loc.PushMenu()).Tooltip(pushTip).Disabled(!idle || st.Branch == "").Clicked() {
+				a.openPush()
+			}
+		}
+		buttons["refresh"] = func() {
+			if ui.Button(c, loc.Refresh()).Tooltip(shortcut("R")).Clicked() {
+				a.refresh()
+			}
+		}
+		// Those the settings show, in their order (#64).
+		for _, key := range prefs.toolbar() {
+			c.Key("toolbar-" + key)
+			buttons[key]()
 		}
 		a.commentsButton(c)
-		if ui.Button(c, loc.Refresh()).Tooltip(shortcut("R")).Clicked() {
-			a.refresh()
-		}
 		ui.Button(c, "⋯").Label(loc.Repository()).Menu(a.repoMenu)
 	})
 }

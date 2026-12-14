@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.53
+
+- 工具栏可以自定义了（[#64](https://github.com/Binaryify/MyGit/issues/64)，感谢 [@nuo010](https://github.com/nuo010) 的建议）：参考 IntelliJ IDEA，在「设置 → 工具栏」里可以勾选「获取」「拉取」「拉取并合并」「推送」「刷新」哪些显示在窗口顶部，用 ↑ ↓ 调整它们的顺序，改完工具栏立即生效，下次启动也会保留。点「恢复默认」回到原来的布局。没改过的话工具栏和以前一样；「⋯」菜单始终保留，评论按钮仍在有评论时出现
+
 ## 0.3.52
 
 以下改进来自 [@nuo010](https://github.com/nuo010) 的建议（[#63](https://github.com/Binaryify/MyGit/issues/63)），感谢！

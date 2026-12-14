@@ -53,6 +53,7 @@ type settings struct {
 	Remotes             []string        `json:"remotes,omitempty"` // repositories on other computers opened lately, host:dir
 	Recent              []string        `json:"recent,omitempty"`  // the folders opened lately here and there, the latest first
 	AI                  aiSettings      `json:"ai,omitempty"`      // the model writing commit messages
+	Toolbar             []string        `json:"toolbar"`           // the toolbar's buttons shown, in order, nil for all as they come (#64)
 	path                string
 }
 
@@ -261,6 +262,7 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 					prefs.save()
 				}
 				ui.Text(c, loc.ChangeWordsHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				toolbarSettings(c)
 				ui.Text(c, loc.DiffSection()).Bold().TextColor(t.TextMuted)
 				ui.Checkbox(c, &prefs.Unified, loc.DiffUnified())
 				whitespaceSelect(c)

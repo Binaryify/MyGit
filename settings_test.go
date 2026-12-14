@@ -38,6 +38,7 @@ func TestProxySetting(t *testing.T) {
 	defer func() { prefs.Proxy = old; sysproxy.Set(old) }()
 	prefs.Proxy = ""
 	tt := newTester(t)
+	tt.SetSize(1200, 2000) // the proxy's field in view, below the toolbar's buttons (#64)
 	tt.a.settings.open = true
 	tt.Frame()
 	if !tt.HasText("代理") || !tt.HasText(loc.ProxyHint()) {

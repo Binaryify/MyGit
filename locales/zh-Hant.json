@@ -655,5 +655,10 @@
   "pushPickHint": "點一個提交，只推送到它為止，更新的提交留在本地",
   "pushKeepCount": "推送 {count} 個提交，{kept} 個留在本地",
   "pushStaysLocal": "留在本地",
-  "pullMergeTooltip": "拉取上游的更新並合併到目前分支"
+  "pullMergeTooltip": "拉取上游的更新並合併到目前分支",
+  "toolbarSection": "工具列",
+  "toolbarHint": "視窗頂部顯示的按鈕及其順序。「⋯」選單始終保留。",
+  "toolbarDefault": "恢復預設",
+  "moveUp": "上移{name}",
+  "moveDown": "下移{name}"
 }

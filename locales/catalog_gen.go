@@ -6631,3 +6631,53 @@ func PullMergeTooltip() string { return In(i18n.Locale()).PullMergeTooltip() }
 func (msgs Messages) PullMergeTooltip() string {
 	return Catalog.Format(msgs.locale, "pullMergeTooltip", nil)
 }
+
+// ToolbarSection says "Toolbar"
+// in the language the app shows.
+func ToolbarSection() string { return In(i18n.Locale()).ToolbarSection() }
+
+// ToolbarSection says "Toolbar"
+// in the language of msgs.
+func (msgs Messages) ToolbarSection() string {
+	return Catalog.Format(msgs.locale, "toolbarSection", nil)
+}
+
+// ToolbarHint says "The buttons at the top of the window, in their order. The ⋯ menu always stays."
+// in the language the app shows.
+func ToolbarHint() string { return In(i18n.Locale()).ToolbarHint() }
+
+// ToolbarHint says "The buttons at the top of the window, in their order. The ⋯ menu always stays."
+// in the language of msgs.
+func (msgs Messages) ToolbarHint() string {
+	return Catalog.Format(msgs.locale, "toolbarHint", nil)
+}
+
+// ToolbarDefault says "Restore Default"
+// in the language the app shows.
+func ToolbarDefault() string { return In(i18n.Locale()).ToolbarDefault() }
+
+// ToolbarDefault says "Restore Default"
+// in the language of msgs.
+func (msgs Messages) ToolbarDefault() string {
+	return Catalog.Format(msgs.locale, "toolbarDefault", nil)
+}
+
+// MoveUp says "Move {name} up"
+// in the language the app shows.
+func MoveUp(name string) string { return In(i18n.Locale()).MoveUp(name) }
+
+// MoveUp says "Move {name} up"
+// in the language of msgs.
+func (msgs Messages) MoveUp(name string) string {
+	return Catalog.Format(msgs.locale, "moveUp", map[string]any{"name": name})
+}
+
+// MoveDown says "Move {name} down"
+// in the language the app shows.
+func MoveDown(name string) string { return In(i18n.Locale()).MoveDown(name) }
+
+// MoveDown says "Move {name} down"
+// in the language of msgs.
+func (msgs Messages) MoveDown(name string) string {
+	return Catalog.Format(msgs.locale, "moveDown", map[string]any{"name": name})
+}
