@@ -32,7 +32,7 @@ func (a *app) changeNav(c *ui.Context) {
 	}
 	// On one line, kept whole: a crowded header wrapping it grows taller,
 	// and moves the diff when it goes with the last change.
-	ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Children(func() {
+	ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Unselectable().Children(func() {
 		if text != "" {
 			ui.Text(c, text).FontSize(11).TextColor(color).Padding(0, 4, 0, 0).SingleLine()
 		}

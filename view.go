@@ -901,7 +901,16 @@ func (a *app) detailView(c *ui.Context) {
 func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
 	t := c.Theme()
 	d := &a.detail
-	ui.Column(c).Padding(8, 12).Gap(3).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+	ui.Column(c).Padding(8, 12).Gap(3).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Selectable().ContextMenu(func(m *ui.Menu) {
+		if !comparing(cm) && m.Item(loc.CopyShortHash()).Chosen() { // a comparison has none of its own
+			a.copyText(cm.Short())
+		}
+		if m.Item(loc.CopyMessage()).Chosen() {
+			a.copyText(cm.Subject)
+		}
+		m.Separator()
+		m.EditItems()
+	}).Children(func() {
 		ui.Text(c, cm.Subject).Bold().SingleLine()
 		if comparing(cm) {
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {

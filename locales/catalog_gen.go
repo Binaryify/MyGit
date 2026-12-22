@@ -1290,6 +1290,16 @@ func (msgs Messages) CopyHash() string {
 	return Catalog.Format(msgs.locale, "copyHash", nil)
 }
 
+// CopyShortHash says "Copy Short Hash"
+// in the language the app shows.
+func CopyShortHash() string { return In(i18n.Locale()).CopyShortHash() }
+
+// CopyShortHash says "Copy Short Hash"
+// in the language of msgs.
+func (msgs Messages) CopyShortHash() string {
+	return Catalog.Format(msgs.locale, "copyShortHash", nil)
+}
+
 // CopyMessage says "Copy Message"
 // in the language the app shows.
 func CopyMessage() string { return In(i18n.Locale()).CopyMessage() }
