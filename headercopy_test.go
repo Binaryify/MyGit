@@ -67,3 +67,30 @@ func TestCommitHeaderCopy(t *testing.T) {
 		t.Fatalf("Select All copied %q, want %q", got, want)
 	}
 }
+
+// TestComparisonHeaderCopy checks that a comparison's header offers no short
+// hash: it is of two revisions, and has none of its own.
+func TestComparisonHeaderCopy(t *testing.T) {
+	tt := newTester(t)
+	tt.commitFiles(t, "First", map[string]string{"a.txt": "one\n"})
+	tt.commitFiles(t, "Second", map[string]string{"a.txt": "two\n"})
+	tt.a.showCompare("First and second", tt.a.commits[1].Hash, tt.a.commits[0].Hash)
+	tt.settle()
+	cm := tt.a.detail.commit
+	if cm == nil || !comparing(cm) {
+		t.Fatalf("no comparison: %+v", cm)
+	}
+	r, ok := tt.Find(cm.Subject)
+	if !ok {
+		t.Fatalf("no title %q; texts %q", cm.Subject, tt.Texts())
+	}
+	tt.RightClickAt(r.X+2, r.Y+r.H/2)
+	tt.Frame()
+	menu := tt.Menu()
+	if slices.Contains(menu, loc.CopyShortHash()) {
+		t.Fatalf("menu %q offers a short hash, %q", menu, cm.Short())
+	}
+	if !slices.Contains(menu, loc.CopyMessage()) {
+		t.Fatalf("menu %q has no %q", menu, loc.CopyMessage())
+	}
+}

@@ -902,7 +902,7 @@ func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
 	t := c.Theme()
 	d := &a.detail
 	ui.Column(c).Padding(8, 12).Gap(3).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Selectable().ContextMenu(func(m *ui.Menu) {
-		if m.Item(loc.CopyShortHash()).Chosen() {
+		if !comparing(cm) && m.Item(loc.CopyShortHash()).Chosen() { // a comparison has none of its own
 			a.copyText(cm.Short())
 		}
 		if m.Item(loc.CopyMessage()).Chosen() {
