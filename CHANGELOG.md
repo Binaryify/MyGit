@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.55
+
+- 提交详情头部的文字可以选中复制了（[#66](https://github.com/Binaryify/MyGit/issues/66)、[#67](https://github.com/Binaryify/MyGit/pull/67)，感谢 [@yangdev02](https://github.com/yangdev02) 的贡献）：双击选中短哈希，或者拖选说明、作者、时间，按 ⌘C（Windows / Linux 为 Ctrl+C）复制；全选时右边的按钮和改动计数不会混进去。头部的右键菜单里也多了「复制短哈希」和「复制说明」。比较两个提交或查看 PR 时没有单独的哈希，菜单里不显示「复制短哈希」
+
 ## 0.3.54
 
 - 在历史里直接拖动提交调整顺序（[#65](https://github.com/Binaryify/MyGit/issues/65)，感谢 [@SJFCS](https://github.com/SJFCS) 的建议）：参考 Fork，看当前分支的历史时，把提交拖到另一个位置松开，会先问一下要不要调整，确认后从被移动的最早那个提交开始按新顺序重新变基。按住 ⌘（Windows / Linux 为 Ctrl）选中的几个提交可以一起拖。其中有已推送的提交时会说明需要强制推送，调整完再问要不要强制推送。只在当前分支、没有搜索、没有按文件筛选时可以拖；这段历史里有合并提交时会提示不能调整。要同时修改说明、压缩或丢弃，仍然用右键的「从此处交互式变基…」
