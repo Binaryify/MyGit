@@ -125,6 +125,7 @@
   "branchNotMergedMessage": "刪除後，只在這個分支上的提交會遺失。",
   "deleteAnyway": "仍然刪除",
   "copyHash": "複製雜湊",
+  "copyShortHash": "複製短雜湊",
   "copyMessage": "複製提交訊息",
   "commitNewBranch": "從此提交新建分支…",
   "commitNewTag": "新建標籤…",

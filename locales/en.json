@@ -463,6 +463,7 @@
   "branchNotMergedMessage": "Commits only on this branch will be lost.",
   "deleteAnyway": "Delete Anyway",
   "copyHash": "Copy Hash",
+  "copyShortHash": "Copy Short Hash",
   "copyMessage": "Copy Message",
   "commitNewBranch": "New Branch from Here…",
   "commitNewTag": "New Tag…",

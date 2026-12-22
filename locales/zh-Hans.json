@@ -125,6 +125,7 @@
   "branchNotMergedMessage": "删除后，只在这个分支上的提交会丢失。",
   "deleteAnyway": "仍然删除",
   "copyHash": "复制哈希",
+  "copyShortHash": "复制短哈希",
   "copyMessage": "复制说明",
   "commitNewBranch": "从此提交新建分支…",
   "commitNewTag": "新建标签…",
